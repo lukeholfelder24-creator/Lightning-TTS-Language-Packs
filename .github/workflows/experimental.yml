@@ -1,0 +1,40 @@
+# Copies ZONOS3-Mini, the engine of Experimental mode, from its makers into a release of this repository.
+# It runs only when this file changes, and stops if the release already exists.
+name: Publish the Experimental engine
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/experimental.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: Experimental-v1
+      SOURCE: https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/8843977b1f3340c2bd8d7082692809ad5189e33c/gguf
+    steps:
+      - name: Stop if it is already published
+        run: if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already exists"; exit 1; fi
+      - name: Download and check
+        run: |
+          cat > SHA256SUMS.txt <<'SUMS'
+          66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec  backbone-ptq.gguf
+          834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd  zac-keep2.gguf
+          9539f340b70be246005403b9c254732e180e85e0b3c57fb1973f0d6bc6c59bdc  spk-encoder.gguf
+          SUMS
+          for name in backbone-ptq zac-keep2 spk-encoder; do
+            curl -fsSL --retry 5 --retry-all-errors -o "$name.gguf" "$SOURCE/$name.gguf"
+          done
+          sha256sum --check --strict SHA256SUMS.txt
+          curl -fsSL --retry 5 -o LICENSE-Apache-2.0.txt https://www.apache.org/licenses/LICENSE-2.0.txt
+          ls -l
+      - name: Publish
+        run: |
+          gh release create "$TAG" backbone-ptq.gguf zac-keep2.gguf spk-encoder.gguf SHA256SUMS.txt LICENSE-Apache-2.0.txt \
+            --title "Experimental engine: ZONOS3-Mini" --latest=false \
+            --notes "Unchanged files of [ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini) by Zyphra, Inc., used by Experimental mode of Bolt TTS. License: Apache 2.0. Not affiliated with or endorsed by Zyphra."
+          gh release view "$TAG" --json assets --jq '.assets[]|"\(.name) \(.size)"'
