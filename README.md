@@ -15,3 +15,8 @@ The English voice, Alba, is a performance by Alba MacKenna from
 
 Not affiliated with or endorsed by Kyutai. Do not clone a voice without the speaker's explicit, lawful consent, and do not
 present generated speech as a genuine recording.
+
+## Fonts
+
+`fonts/Fonts-v1.zip` holds 49 reading fonts for the Bookshelf app, unchanged from [Google Fonts](https://github.com/google/fonts).
+Each is under the SIL Open Font License 1.1 or the Apache License 2.0; the licenses are in the zip.
